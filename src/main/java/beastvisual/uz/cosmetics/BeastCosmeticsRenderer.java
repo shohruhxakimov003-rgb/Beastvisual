@@ -26,7 +26,7 @@ public class BeastCosmeticsRenderer extends FeatureRenderer<PlayerEntityRenderSt
             m.push(); m.translate(-0.08f, 0.0f, 0.0f); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-flap));
             q.submitCustom(m, RenderLayers.entityCutoutNoCull(WINGS), (e, c) -> wingQuad(e, c, l, -1.35f, 0.0f, -0.25f, 0.65f, true)); m.pop();
             m.pop();
-        } else if (BeastConfig.cosmeticMode == 2) {
+        
             m.push();
             float hover = MathHelper.sin(st.age * 0.14f) * 0.06f;
             m.translate(0.55f, -0.58f + hover, -0.15f); m.scale(0.32f, 0.32f, 0.32f);
@@ -40,7 +40,7 @@ public class BeastCosmeticsRenderer extends FeatureRenderer<PlayerEntityRenderSt
             q.submitModelPart(mod.rightLeg, m, RenderLayers.entityCutoutNoCull(sk), l, OverlayTexture.DEFAULT_UV, null, false, false, -1, null, 0);
             q.submitModelPart(mod.leftLeg, m, RenderLayers.entityCutoutNoCull(sk), l, OverlayTexture.DEFAULT_UV, null, false, false, -1, null, 0);
             m.pop();
-        } else if (BeastConfig.cosmeticMode == 3) {
+        } else if (BeastConfig.cosmeticMode == 2) {
             m.push(); getContextModel().head.applyTransform(m); m.translate(0, -0.52f, 0);
             q.submitCustom(m, RenderLayers.entityTranslucent(TEX), (e, c) -> {
                 for (int i = 0; i != 16; i++) {
@@ -52,7 +52,7 @@ public class BeastCosmeticsRenderer extends FeatureRenderer<PlayerEntityRenderSt
                 }
             });
             m.pop();
-        } else if (BeastConfig.cosmeticMode == 4) {
+        } else if (BeastConfig.cosmeticMode == 3) {
             m.push(); getContextModel().head.applyTransform(m); m.translate(0, -0.62f + MathHelper.sin(st.age * 0.1f) * 0.02f, 0);
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(st.age * 2f));
             q.submitCustom(m, RenderLayers.entityTranslucent(TEX), (e, c) -> plainQuad(e, c, l, -0.25f, 0.25f, -0.02f, 0.02f, 255, 200, 40, 240));
