@@ -17,11 +17,12 @@ public class BeastMenuScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Target HUD: " + st(BeastConfig.targetHud)), b -> { BeastConfig.targetHud = !BeastConfig.targetHud; b.setMessage(Text.literal("Target HUD: " + st(BeastConfig.targetHud))); }).dimensions(c2, sy, 160, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Particles/Jump: " + st(BeastConfig.hitParticles)), b -> { BeastConfig.hitParticles = !BeastConfig.hitParticles; BeastConfig.jumpCircles = BeastConfig.hitParticles; b.setMessage(Text.literal("Particles/Jump: " + st(BeastConfig.hitParticles))); }).dimensions(c2, sy + 25, 160, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("FullBright: " + st(BeastConfig.fullBright)), b -> { BeastConfig.fullBright = !BeastConfig.fullBright; b.setMessage(Text.literal("FullBright: " + st(BeastConfig.fullBright))); }).dimensions(c2, sy + 50, 160, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Shader / Osmon: " + sky()), b -> { BeastConfig.skyTheme = (BeastConfig.skyTheme + 1) % 3; b.setMessage(Text.literal("Shader / Osmon: " + sky())); }).dimensions(c1, sy + 75, 330, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("FPS & Ping: " + st(BeastConfig.showStats)), b -> { BeastConfig.showStats = !BeastConfig.showStats; b.setMessage(Text.literal("FPS & Ping: " + st(BeastConfig.showStats))); }).dimensions(c1, sy + 75, 160, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Shader: " + sky()), b -> { BeastConfig.skyTheme = (BeastConfig.skyTheme + 1) % 3; b.setMessage(Text.literal("Shader: " + sky())); }).dimensions(c2, sy + 75, 160, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Yopish"), b -> close()).dimensions(cx - 60, sy + 108, 120, 22).build());
     }
     private String st(boolean v) { return v ? "§aYONIQ" : "§cOCHIQ"; }
-    private String cos() { return switch(BeastConfig.cosmeticMode) { case 1 -> "§cQanot"; case 2 -> "§ePet"; case 3 -> "§bChinaHat"; case 4 -> "§6Toj"; default -> "§7Yoq"; }; }
+    private String cos() { return switch(BeastConfig.cosmeticMode) { case 1 -> "§cDemon Qanot"; case 2 -> "§eUchar Pet"; case 3 -> "§bChinaHat"; case 4 -> "§6Toj"; default -> "§7Yoq"; }; }
     private String sky() { return switch(BeastConfig.skyTheme) { case 1 -> "§cQizil"; case 2 -> "§dBinafsha"; default -> "§fOddiy"; }; }
     @Override public void render(DrawContext ctx, int mx, int my, float d) {
         int cx = width / 2, cy = height / 2;
