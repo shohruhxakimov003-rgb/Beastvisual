@@ -68,7 +68,7 @@ public class BeastPvpClient implements ClientModInitializer {
             ctx.fill(x, y, x + 1, y + boxH, 0x60FFFFFF);
             ctx.fill(x + boxW - 1, y, x + boxW, y + boxH, 0x60FFFFFF);
             if (target instanceof AbstractClientPlayerEntity pl) {
-                Identifier sk = pl.getSkinTextures().body().texturePath();
+                Identifier sk = pl.getSkin().body().texturePath();
                 ctx.drawTexture(RenderPipelines.GUI_TEXTURED, sk, x + 6, y + 5, 8f, 8f, 14, 14, 8, 8, 64, 64);
                 ctx.drawTexture(RenderPipelines.GUI_TEXTURED, sk, x + 6, y + 5, 40f, 8f, 14, 14, 8, 8, 64, 64);
             }
