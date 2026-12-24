@@ -1,7 +1,7 @@
 package beastvisual.uz.mixin;
 import beastvisual.uz.config.BeastConfig;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
@@ -26,7 +26,7 @@ public class HeldItemRendererMixin {
         return s;
     }
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
-    private void anim(AbstractClientPlayerEntity p, float td, float pt, Hand h, float sp, ItemStack it, float ep, MatrixStack m, VertexConsumerProvider vc, int l, CallbackInfo ci) {
+    private void anim(AbstractClientPlayerEntity p, float td, float pt, Hand h, float sp, ItemStack it, float ep, MatrixStack m, OrderedRenderCommandQueue q, int l, CallbackInfo ci) {
         if (!BeastConfig.customSword) return;
         if (it.isIn(ItemTags.SWORDS) || it.isOf(Items.TOTEM_OF_UNDYING)) {
             int side = (h == Hand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite()) == Arm.RIGHT ? 1 : -1;
