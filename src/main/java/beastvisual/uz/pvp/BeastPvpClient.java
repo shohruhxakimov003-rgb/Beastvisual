@@ -16,21 +16,23 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 public class BeastPvpClient implements ClientModInitializer {
     private static KeyBinding menuKey;
     private static LivingEntity target = null;
     private static long hitTime = 0;
     @Override public void onInitializeClient() {
-        menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.beastvisual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "category.beastvisual"));
+        KeyBinding.Category cat = KeyBinding.Category.create(Identifier.of("beast-visual", "main"));
+        menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.beastvisual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, cat));
         ClientTickEvents.END_CLIENT_TICK.register(c -> {
             while (menuKey.wasPressed()) c.setScreen(new BeastMenuScreen());
             if (c.player != null && BeastConfig.fullBright) c.player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 400, 0, false, false, false));
         });
         AttackEntityCallback.EVENT.register((p, w, h, e, hr) -> {
-            if (w.isClient && e instanceof LivingEntity le) {
+            if (w.isClient() && e instanceof LivingEntity le) {
                 target = le; hitTime = System.currentTimeMillis();
-                if (BeastConfig.hitParticles) for (int i = 0; i < 8; i++) w.addParticle(ParticleTypes.CRIT, le.getX(), le.getY() + 1, le.getZ(), (w.random.nextDouble() - 0.5) * 0.4, 0.2, (w.random.nextDouble() - 0.5) * 0.4);
+                if (BeastConfig.hitParticles) for (int i = 0; i < 8; i++) w.addParticleClient(ParticleTypes.CRIT, le.getX(), le.getY() + 1, le.getZ(), (w.random.nextDouble() - 0.5) * 0.4, 0.2, (w.random.nextDouble() - 0.5) * 0.4);
             }
             return ActionResult.PASS;
         });
@@ -42,7 +44,7 @@ public class BeastPvpClient implements ClientModInitializer {
         if (BeastConfig.skyTheme == 1) ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), 0x18FF0000);
         else if (BeastConfig.skyTheme == 2) ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), 0x188800FF);
         if (BeastConfig.jumpCircles && !c.player.isOnGround() && c.player.getVelocity().y > 0.35 && c.world != null) {
-            for (int a = 0; a < 360; a += 30) { double r = Math.toRadians(a); c.world.addParticle(ParticleTypes.END_ROD, c.player.getX() + Math.cos(r) * 0.6, c.player.getY() + 0.05, c.player.getZ() + Math.sin(r) * 0.6, 0, 0, 0); }
+            for (int a = 0; a < 360; a += 30) { double r = Math.toRadians(a); c.world.addParticleClient(ParticleTypes.END_ROD, c.player.getX() + Math.cos(r) * 0.6, c.player.getY() + 0.05, c.player.getZ() + Math.sin(r) * 0.6, 0, 0, 0); }
         }
         if (BeastConfig.targetHud && target != null && target.isAlive() && (System.currentTimeMillis() - hitTime < 4000)) {
             int x = ctx.getScaledWindowWidth() / 2 + 15, y = ctx.getScaledWindowHeight() / 2 + 15;

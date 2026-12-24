@@ -1,5 +1,6 @@
 package beastvisual.uz.gui;
 import beastvisual.uz.config.BeastConfig;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -25,9 +26,10 @@ public class BeastMenuScreen extends Screen {
     @Override public void render(DrawContext ctx, int mx, int my, float d) {
         int cx = width / 2, cy = height / 2;
         ctx.fill(cx - 180, cy - 105, cx + 180, cy + 75, 0xE6140404);
-        ctx.drawBorder(cx - 180, cy - 105, 360, 180, 0xFFFF2222);
+        ctx.fill(cx - 180, cy - 105, cx + 180, cy - 103, 0xFFFF2222);
+        ctx.fill(cx - 180, cy + 73, cx + 180, cy + 75, 0xFFFF2222);
         if (client != null && client.getResourceManager().getResource(BG).isPresent()) {
-            ctx.drawTexture(BG, cx - 175, cy - 100, 0, 0, 350, 170, 350, 170);
+            ctx.drawTexture(RenderPipelines.GUI_TEXTURED, BG, cx - 175, cy - 100, 0f, 0f, 350, 170, 350, 170);
             ctx.fill(cx - 175, cy - 100, cx + 175, cy + 70, 0x65000000);
         }
         ctx.drawCenteredTextWithShadow(textRenderer, "§c§lBEAST VISUAL §f- Menu", cx, cy - 95, -1);

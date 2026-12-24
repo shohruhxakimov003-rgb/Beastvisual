@@ -1,8 +1,7 @@
 package beastvisual.uz.cosmetics;
 import beastvisual.uz.config.BeastConfig;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
@@ -21,21 +20,21 @@ public class BeastCosmeticsRenderer extends FeatureRenderer<PlayerEntityRenderSt
         if (BeastConfig.cosmeticMode == 1) {
             m.push(); m.translate(0, 0.15f, 0.16f);
             float f = MathHelper.sin(st.age * 0.25f) * 18f + 22f;
-            VertexConsumer c = vc.getBuffer(RenderLayer.getEntityTranslucent(TEX));
+            VertexConsumer c = vc.getBuffer(RenderLayers.entityTranslucent(TEX));
             m.push(); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-f)); q(m, c, l, -0.75f, 0, 0, 0.65f, 255, 40, 40, 210); m.pop();
             m.push(); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f)); q(m, c, l, 0, 0.75f, 0, 0.65f, 255, 40, 40, 210); m.pop();
             m.pop();
         } else if (BeastConfig.cosmeticMode == 2) {
             m.push(); m.translate(0.36f, -0.18f + MathHelper.sin(st.age * 0.15f) * 0.03f, 0); m.scale(0.28f, 0.28f, 0.28f);
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.sin(st.age * 0.1f) * 15f));
-            Identifier sk = MinecraftClient.getInstance().player != null ? MinecraftClient.getInstance().player.getSkinTextures().texture() : Identifier.ofVanilla("textures/entity/player/wide/steve.png");
-            VertexConsumer c = vc.getBuffer(RenderLayer.getEntityCutoutNoCull(sk));
+            Identifier sk = st.skinTextures.body().texturePath();
+            VertexConsumer c = vc.getBuffer(RenderLayers.entityCutoutNoCull(sk));
             getContextModel().head.render(m, c, l, OverlayTexture.DEFAULT_UV);
             m.translate(0, 0.45f, 0); getContextModel().body.render(m, c, l, OverlayTexture.DEFAULT_UV);
             m.pop();
         } else if (BeastConfig.cosmeticMode == 3) {
-            m.push(); getContextModel().head.rotate(m); m.translate(0, -0.52f, 0);
-            VertexConsumer c = vc.getBuffer(RenderLayer.getEntityTranslucent(TEX)); MatrixStack.Entry e = m.peek();
+            m.push(); getContextModel().head.applyTransform(m); m.translate(0, -0.52f, 0);
+            VertexConsumer c = vc.getBuffer(RenderLayers.entityTranslucent(TEX)); MatrixStack.Entry e = m.peek();
             for (int i = 0; i < 16; i++) {
                 float a1 = (float)(i * 2 * Math.PI / 16), a2 = (float)((i + 1) * 2 * Math.PI / 16);
                 c.vertex(e, 0, -0.22f, 0).color(255, 50, 50, 220).texture(0.5f, 0).overlay(OverlayTexture.DEFAULT_UV).light(l).normal(e, 0, 1, 0);
@@ -45,9 +44,9 @@ public class BeastCosmeticsRenderer extends FeatureRenderer<PlayerEntityRenderSt
             }
             m.pop();
         } else if (BeastConfig.cosmeticMode == 4) {
-            m.push(); getContextModel().head.rotate(m); m.translate(0, -0.62f + MathHelper.sin(st.age * 0.1f) * 0.02f, 0);
+            m.push(); getContextModel().head.applyTransform(m); m.translate(0, -0.62f + MathHelper.sin(st.age * 0.1f) * 0.02f, 0);
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(st.age * 2f));
-            q(m, vc.getBuffer(RenderLayer.getEntityTranslucent(TEX)), l, -0.25f, 0.25f, -0.02f, 0.02f, 255, 200, 40, 240);
+            q(m, vc.getBuffer(RenderLayers.entityTranslucent(TEX)), l, -0.25f, 0.25f, -0.02f, 0.02f, 255, 200, 40, 240);
             m.pop();
         }
     }
