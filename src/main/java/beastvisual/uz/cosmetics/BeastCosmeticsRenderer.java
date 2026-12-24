@@ -26,7 +26,6 @@ public class BeastCosmeticsRenderer extends FeatureRenderer<PlayerEntityRenderSt
             m.push(); m.translate(-0.08f, 0.0f, 0.0f); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-flap));
             q.submitCustom(m, RenderLayers.entityCutoutNoCull(WINGS), (e, c) -> wingQuad(e, c, l, -1.35f, 0.0f, -0.25f, 0.65f, true)); m.pop();
             m.pop();
-        
             m.push();
             float hover = MathHelper.sin(st.age * 0.14f) * 0.06f;
             m.translate(0.55f, -0.58f + hover, -0.15f); m.scale(0.32f, 0.32f, 0.32f);
