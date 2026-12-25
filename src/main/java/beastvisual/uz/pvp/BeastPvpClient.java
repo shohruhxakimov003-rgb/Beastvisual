@@ -14,18 +14,22 @@ import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
+
 public class BeastPvpClient implements ClientModInitializer {
     private static KeyBinding menuKey;
     private static LivingEntity target = null;
     private static long hitTime = 0;
+
     @Override public void onInitializeClient() {
         KeyBinding.Category cat = KeyBinding.Category.create(Identifier.of("beast-visual", "main"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.beastvisual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, cat));
@@ -42,11 +46,13 @@ public class BeastPvpClient implements ClientModInitializer {
         });
         HudRenderCallback.EVENT.register(this::hud);
     }
+
     private void hud(DrawContext ctx, RenderTickCounter tc) {
         MinecraftClient c = MinecraftClient.getInstance();
         if (c.player == null || c.options.hudHidden) return;
         if (BeastConfig.skyTheme == 1) ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), 0x18FF0000);
         else if (BeastConfig.skyTheme == 2) ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), 0x188800FF);
+
         if (BeastConfig.showStats) {
             int fps = c.getCurrentFps(), ping = 0;
             if (c.getNetworkHandler() != null) { PlayerListEntry e = c.getNetworkHandler().getPlayerListEntry(c.player.getUuid()); if (e != null) ping = e.getLatency(); }
@@ -55,6 +61,7 @@ public class BeastPvpClient implements ClientModInitializer {
             ctx.fill(6, 6, 8, 20, 0xFFFF2222);
             ctx.drawTextWithShadow(c.textRenderer, info, 11, 9, -1);
         }
+
         int wy = 26;
         for (BeastConfig.Waypoint w : BeastConfig.waypoints) {
             double dx = w.x - c.player.getX(), dz = w.z - c.player.getZ();
@@ -66,24 +73,56 @@ public class BeastPvpClient implements ClientModInitializer {
             ctx.drawTextWithShadow(c.textRenderer, wt, 9, wy + 2, -1);
             wy += 15;
         }
+
         if (BeastConfig.jumpCircles && !c.player.isOnGround() && c.player.getVelocity().y > 0.35 && c.world != null) {
             for (int a = 0; a != 360; a += 30) { double r = Math.toRadians(a); c.world.addParticleClient(ParticleTypes.END_ROD, c.player.getX() + Math.cos(r) * 0.6, c.player.getY() + 0.05, c.player.getZ() + Math.sin(r) * 0.6, 0, 0, 0); }
         }
-        if (BeastConfig.targetHud && target != null && target.isAlive() && (System.currentTimeMillis() - hitTime < 4000)) {
-            int x = ctx.getScaledWindowWidth() / 2 + 16, y = ctx.getScaledWindowHeight() / 2 + 16, boxW = 128, boxH = 34;
-            float hp = Math.max(0, target.getHealth()), maxHp = Math.max(1, target.getMaxHealth());
-            int barW = (int) ((hp / maxHp) * (boxW - 12));
-            ctx.fill(x, y, x + boxW, y + boxH, 0xC80D1612);
+
+        if (BeastConfig.targetHud && target != null && target.isAlive() && (System.currentTimeMillis() - hitTime < 5000)) {
+            int x = ctx.getScaledWindowWidth() / 2 + 16, y = ctx.getScaledWindowHeight() / 2 + 16;
+            int boxW = 142, boxH = 38;
+            float hp = Math.max(0, target.getHealth() + target.getAbsorptionAmount());
+            float maxHp = Math.max(1, target.getMaxHealth());
+            int barW = (int) (Math.min(1.0f, hp / maxHp) * (boxW - 36));
+
+            ctx.fill(x, y, x + boxW, y + boxH, 0x880E1018);
+            ctx.fill(x, y, x + boxW, y + 1, 0x40FFFFFF);
+            ctx.fill(x, y + boxH - 1, x + boxW, y + boxH, 0x40FFFFFF);
+            ctx.fill(x, y, x + 1, y + boxH, 0x40FFFFFF);
+            ctx.fill(x + boxW - 1, y, x + boxW, y + boxH, 0x40FFFFFF);
+
             if (target instanceof AbstractClientPlayerEntity pl) {
                 Identifier sk = pl.getSkin().body().texturePath();
-                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, sk, x + 6, y + 5, 8f, 8f, 14, 14, 8, 8, 64, 64);
-                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, sk, x + 6, y + 5, 40f, 8f, 14, 14, 8, 8, 64, 64);
+                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, sk, x + 6, y + 7, 8f, 8f, 24, 24, 8, 8, 64, 64);
+                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, sk, x + 6, y + 7, 40f, 8f, 24, 24, 8, 8, 64, 64);
+            } else {
+                ctx.fill(x + 6, y + 7, x + 30, y + 31, 0x60FF3333);
             }
-            ctx.drawTextWithShadow(c.textRenderer, target.getName(), x + 24, y + 8, 0xFFFFFFFF);
-            String hpTxt = String.format("%.0fhp", hp);
-            ctx.drawTextWithShadow(c.textRenderer, hpTxt, x + boxW - 6 - c.textRenderer.getWidth(hpTxt), y + 8, 0xFFCCCCCC);
-            ctx.fill(x + 6, y + 23, x + boxW - 6, y + 28, 0xFF26332D);
-            ctx.fill(x + 6, y + 23, x + 6 + barW, y + 28, 0xFFA8D8C8);
+
+            ctx.drawTextWithShadow(c.textRenderer, target.getName(), x + 34, y + 7, 0xFFFFFFFF);
+            String hpTxt = String.format("%.1f", hp);
+            ctx.drawTextWithShadow(c.textRenderer, hpTxt, x + boxW - 6 - c.textRenderer.getWidth(hpTxt), y + 7, 0xFF88AAFF);
+
+            ctx.fill(x + 34, y + 20, x + boxW - 6, y + 25, 0x70252836);
+            ctx.fill(x + 34, y + 20, x + 34 + barW, y + 25, 0xFF7B68EE);
+
+            ItemStack[] gear = new ItemStack[] {
+                target.getEquippedStack(EquipmentSlot.HEAD),
+                target.getEquippedStack(EquipmentSlot.CHEST),
+                target.getEquippedStack(EquipmentSlot.LEGS),
+                target.getEquippedStack(EquipmentSlot.FEET),
+                target.getMainHandStack(),
+                target.getOffHandStack()
+            };
+            int gx = x + 14, gy = y + boxH + 2;
+            ctx.fill(gx - 3, gy, gx + 99, gy + 18, 0x800E1018);
+            for (int i = 0; i != gear.length; i++) {
+                ItemStack st = gear[i];
+                if (!st.isEmpty()) {
+                    ctx.drawItem(st, gx + i * 16, gy + 1);
+                    ctx.drawStackOverlay(c.textRenderer, st, gx + i * 16, gy + 1);
+                }
+            }
         }
     }
 }
