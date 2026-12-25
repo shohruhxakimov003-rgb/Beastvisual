@@ -2,7 +2,7 @@ package beastvisual.uz.config;
 import java.util.ArrayList;
 import java.util.List;
 public class BeastConfig {
-    public static boolean customSword = true, itemGlow = true, targetHud = true, hitParticles = true, jumpCircles = true, fullBright = true, showStats = true;
+    public static boolean customSword = true, itemGlow = true, targetHud = true, hitParticles = true, jumpCircles = true, fullBright = true, showStats = true, armorHud = true, invHud = true;
     public static float itemScale = 0.85f;
     public static int cosmeticMode = 1, skyTheme = 0;
     public static List<Waypoint> waypoints = new ArrayList<>();

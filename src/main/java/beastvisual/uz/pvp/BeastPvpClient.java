@@ -18,7 +18,9 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
@@ -47,11 +49,22 @@ public class BeastPvpClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(this::hud);
     }
 
+    private int countItem(MinecraftClient c, Item item) {
+        int total = 0;
+        for (int i = 0; i != c.player.getInventory().size(); i++) {
+            ItemStack st = c.player.getInventory().getStack(i);
+            if (st.isOf(item)) total += st.getCount();
+        }
+        return total;
+    }
+
     private void hud(DrawContext ctx, RenderTickCounter tc) {
         MinecraftClient c = MinecraftClient.getInstance();
         if (c.player == null || c.options.hudHidden) return;
-        if (BeastConfig.skyTheme == 1) ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), 0x18FF0000);
-        else if (BeastConfig.skyTheme == 2) ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), 0x188800FF);
+        int sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
+
+        if (BeastConfig.skyTheme == 1) ctx.fill(0, 0, sw, sh, 0x18FF0000);
+        else if (BeastConfig.skyTheme == 2) ctx.fill(0, 0, sw, sh, 0x188800FF);
 
         if (BeastConfig.showStats) {
             int fps = c.getCurrentFps(), ping = 0;
@@ -60,6 +73,42 @@ public class BeastPvpClient implements ClientModInitializer {
             ctx.fill(6, 6, 14 + c.textRenderer.getWidth(info), 20, 0x90000000);
             ctx.fill(6, 6, 8, 20, 0xFFFF2222);
             ctx.drawTextWithShadow(c.textRenderer, info, 11, 9, -1);
+        }
+
+        // Set mustahkamligi foizda (O`ng pastki burchakda, rasmdagidek)
+        if (BeastConfig.armorHud) {
+            ItemStack[] armors = new ItemStack[] {
+                c.player.getEquippedStack(EquipmentSlot.HEAD),
+                c.player.getEquippedStack(EquipmentSlot.CHEST),
+                c.player.getEquippedStack(EquipmentSlot.LEGS),
+                c.player.getEquippedStack(EquipmentSlot.FEET)
+            };
+            int ax = sw - 56, ay = sh - 78;
+            for (int i = 0; i != armors.length; i++) {
+                ItemStack st = armors[i];
+                if (!st.isEmpty()) {
+                    ctx.drawItem(st, ax, ay + i * 18);
+                    if (st.isDamageable()) {
+                        int pct = Math.max(0, (int) (((st.getMaxDamage() - st.getDamage()) * 100.0f) / st.getMaxDamage()));
+                        int col = pct > 50 ? 0xFFFFFFFF : (pct > 25 ? 0xFFFFAA00 : 0xFFFF3333);
+                        ctx.drawTextWithShadow(c.textRenderer, pct + "%", ax + 18, ay + i * 18 + 4, col);
+                    }
+                }
+            }
+        }
+
+        // O`rtada asosiy PvP buyumlari soni (rasmdagidek vertikal ustun)
+        if (BeastConfig.invHud) {
+            Item[] pvpItems = new Item[] { Items.ENDER_PEARL, Items.CHORUS_FRUIT, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_APPLE, Items.TOTEM_OF_UNDYING };
+            int ix = sw / 2 - 8, iy = sh / 2 + 12;
+            for (Item it : pvpItems) {
+                int cnt = countItem(c, it);
+                if (cnt > 0) {
+                    ctx.drawItem(new ItemStack(it), ix, iy);
+                    ctx.drawTextWithShadow(c.textRenderer, String.valueOf(cnt), ix + 17, iy + 5, 0xFFFFFFFF);
+                    iy += 17;
+                }
+            }
         }
 
         int wy = 26;
@@ -79,8 +128,7 @@ public class BeastPvpClient implements ClientModInitializer {
         }
 
         if (BeastConfig.targetHud && target != null && target.isAlive() && (System.currentTimeMillis() - hitTime < 5000)) {
-            int x = ctx.getScaledWindowWidth() / 2 + 16, y = ctx.getScaledWindowHeight() / 2 + 16;
-            int boxW = 142, boxH = 38;
+            int x = sw / 2 + 18, y = sh / 2 + 16, boxW = 142, boxH = 38;
             float hp = Math.max(0, target.getHealth() + target.getAbsorptionAmount());
             float maxHp = Math.max(1, target.getMaxHealth());
             int barW = (int) (Math.min(1.0f, hp / maxHp) * (boxW - 36));
