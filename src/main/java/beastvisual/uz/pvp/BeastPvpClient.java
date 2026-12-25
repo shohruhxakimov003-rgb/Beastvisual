@@ -100,7 +100,7 @@ public class BeastPvpClient implements ClientModInitializer {
         // O`rtada asosiy PvP buyumlari soni (rasmdagidek vertikal ustun)
         if (BeastConfig.invHud) {
             Item[] pvpItems = new Item[] { Items.ENDER_PEARL, Items.CHORUS_FRUIT, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_APPLE, Items.TOTEM_OF_UNDYING };
-            int ix = sw / 2 - 8, iy = sh / 2 + 12;
+            int ix = 8, iy = sh / 2 - 35;
             for (Item it : pvpItems) {
                 int cnt = countItem(c, it);
                 if (cnt > 0) {
