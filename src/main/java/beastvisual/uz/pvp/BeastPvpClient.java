@@ -18,10 +18,9 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -49,33 +48,49 @@ public class BeastPvpClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(this::hud);
     }
 
-    private int countItem(MinecraftClient c, Item item) {
-        int total = 0;
-        for (int i = 0; i != c.player.getInventory().size(); i++) {
-            ItemStack st = c.player.getInventory().getStack(i);
-            if (st.isOf(item)) total += st.getCount();
-        }
-        return total;
+    private String formatTime(int ticks) {
+        if (ticks == -1 || ticks > 72000) return "inf";
+        int sec = ticks / 20;
+        return String.format("%d:%02d", sec / 60, sec % 60);
     }
 
     private void hud(DrawContext ctx, RenderTickCounter tc) {
         MinecraftClient c = MinecraftClient.getInstance();
         if (c.player == null || c.options.hudHidden) return;
         int sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
-
         if (BeastConfig.skyTheme == 1) ctx.fill(0, 0, sw, sh, 0x18FF0000);
         else if (BeastConfig.skyTheme == 2) ctx.fill(0, 0, sw, sh, 0x188800FF);
 
         if (BeastConfig.showStats) {
             int fps = c.getCurrentFps(), ping = 0;
             if (c.getNetworkHandler() != null) { PlayerListEntry e = c.getNetworkHandler().getPlayerListEntry(c.player.getUuid()); if (e != null) ping = e.getLatency(); }
-            String info = "§c§lBEAST §8| §fFPS: §a" + fps + " §8| §fPING: §e" + ping + "ms";
-            ctx.fill(6, 6, 14 + c.textRenderer.getWidth(info), 20, 0x90000000);
-            ctx.fill(6, 6, 8, 20, 0xFFFF2222);
-            ctx.drawTextWithShadow(c.textRenderer, info, 11, 9, -1);
+            String info = "§9~ §fbeastvisual.uz §8| §f" + ping + " ms §8| §f" + fps + " FPS";
+            int w = c.textRenderer.getWidth(info) + 14, wx = sw / 2 - w / 2, wy = 16;
+            ctx.fill(wx, wy, wx + w, wy + 15, 0x95101118);
+            ctx.fill(wx, wy, wx + w, wy + 1, 0x358866FF);
+            ctx.drawTextWithShadow(c.textRenderer, info, wx + 7, wy + 4, -1);
         }
 
-        // Set mustahkamligi foizda (O`ng pastki burchakda, rasmdagidek)
+        int py = sh / 2 - 48, countEff = 0;
+        for (StatusEffectInstance eff : c.player.getStatusEffects()) {
+            if (eff.getEffectType() == StatusEffects.NIGHT_VISION && BeastConfig.fullBright) continue;
+            countEff++;
+        }
+        if (countEff > 0) {
+            ctx.fill(6, py, 108, py + 16 + countEff * 12, 0x85101118);
+            ctx.drawTextWithShadow(c.textRenderer, "§9* §fPotions", 11, py + 4, -1);
+            int ey = py + 16;
+            for (StatusEffectInstance eff : c.player.getStatusEffects()) {
+                if (eff.getEffectType() == StatusEffects.NIGHT_VISION && BeastConfig.fullBright) continue;
+                String name = Text.translatable(eff.getTranslationKey()).getString();
+                if (eff.getAmplifier() > 0) name += " " + (eff.getAmplifier() + 1);
+                if (name.length() > 13) name = name.substring(0, 12) + ".";
+                String tm = formatTime(eff.getDuration());
+                ctx.drawTextWithShadow(c.textRenderer, "§7" + name, 11, ey, -1);
+                ctx.drawTextWithShadow(c.textRenderer, "§f" + tm, 103 - c.textRenderer.getWidth(tm), ey, -1);
+                ey += 12;
+            }
+        }
         if (BeastConfig.armorHud) {
             ItemStack[] armors = new ItemStack[] {
                 c.player.getEquippedStack(EquipmentSlot.HEAD),
@@ -83,35 +98,38 @@ public class BeastPvpClient implements ClientModInitializer {
                 c.player.getEquippedStack(EquipmentSlot.LEGS),
                 c.player.getEquippedStack(EquipmentSlot.FEET)
             };
-            int ax = sw - 56, ay = sh - 78;
+            int ax = sw - 54, ay = sh - 74;
             for (int i = 0; i != armors.length; i++) {
                 ItemStack st = armors[i];
                 if (!st.isEmpty()) {
-                    ctx.drawItem(st, ax, ay + i * 18);
+                    ctx.drawItem(st, ax, ay + i * 17);
                     if (st.isDamageable()) {
                         int pct = Math.max(0, (int) (((st.getMaxDamage() - st.getDamage()) * 100.0f) / st.getMaxDamage()));
                         int col = pct > 50 ? 0xFFFFFFFF : (pct > 25 ? 0xFFFFAA00 : 0xFFFF3333);
-                        ctx.drawTextWithShadow(c.textRenderer, pct + "%", ax + 18, ay + i * 18 + 4, col);
+                        ctx.drawTextWithShadow(c.textRenderer, pct + "%", ax + 18, ay + i * 17 + 4, col);
                     }
                 }
             }
         }
 
-        // O`rtada asosiy PvP buyumlari soni (rasmdagidek vertikal ustun)
         if (BeastConfig.invHud) {
-            Item[] pvpItems = new Item[] { Items.ENDER_PEARL, Items.CHORUS_FRUIT, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_APPLE, Items.TOTEM_OF_UNDYING };
-            int ix = 8, iy = sh / 2 - 35;
-            for (Item it : pvpItems) {
-                int cnt = countItem(c, it);
-                if (cnt > 0) {
-                    ctx.drawItem(new ItemStack(it), ix, iy);
-                    ctx.drawTextWithShadow(c.textRenderer, String.valueOf(cnt), ix + 17, iy + 5, 0xFFFFFFFF);
-                    iy += 17;
+            ctx.getMatrices().pushMatrix();
+            float sc = 0.75f;
+            ctx.getMatrices().scale(sc, sc);
+            int ix = (int)((sw / 2 - 54) / sc), iy = (int)((sh - 78) / sc);
+            ctx.fill(ix - 3, iy - 3, ix + 147, iy + 47, 0x75101118);
+            for (int slot = 9; slot != 36; slot++) {
+                ItemStack st = c.player.getInventory().getStack(slot);
+                if (!st.isEmpty()) {
+                    int sx = ix + ((slot - 9) % 9) * 16, sy = iy + ((slot - 9) / 9) * 15;
+                    ctx.drawItem(st, sx, sy);
+                    ctx.drawStackOverlay(c.textRenderer, st, sx, sy);
                 }
             }
+            ctx.getMatrices().popMatrix();
         }
 
-        int wy = 26;
+        int wy = 36;
         for (BeastConfig.Waypoint w : BeastConfig.waypoints) {
             double dx = w.x - c.player.getX(), dz = w.z - c.player.getZ();
             int dist = (int) Math.sqrt(dx * dx + dz * dz);
@@ -129,47 +147,29 @@ public class BeastPvpClient implements ClientModInitializer {
 
         if (BeastConfig.targetHud && target != null && target.isAlive() && (System.currentTimeMillis() - hitTime < 5000)) {
             int x = sw / 2 + 18, y = sh / 2 + 16, boxW = 142, boxH = 38;
-            float hp = Math.max(0, target.getHealth() + target.getAbsorptionAmount());
-            float maxHp = Math.max(1, target.getMaxHealth());
+            float hp = Math.max(0, target.getHealth() + target.getAbsorptionAmount()), maxHp = Math.max(1, target.getMaxHealth());
             int barW = (int) (Math.min(1.0f, hp / maxHp) * (boxW - 36));
-
             ctx.fill(x, y, x + boxW, y + boxH, 0x880E1018);
-            ctx.fill(x, y, x + boxW, y + 1, 0x40FFFFFF);
-            ctx.fill(x, y + boxH - 1, x + boxW, y + boxH, 0x40FFFFFF);
-            ctx.fill(x, y, x + 1, y + boxH, 0x40FFFFFF);
-            ctx.fill(x + boxW - 1, y, x + boxW, y + boxH, 0x40FFFFFF);
-
             if (target instanceof AbstractClientPlayerEntity pl) {
                 Identifier sk = pl.getSkin().body().texturePath();
                 ctx.drawTexture(RenderPipelines.GUI_TEXTURED, sk, x + 6, y + 7, 8f, 8f, 24, 24, 8, 8, 64, 64);
                 ctx.drawTexture(RenderPipelines.GUI_TEXTURED, sk, x + 6, y + 7, 40f, 8f, 24, 24, 8, 8, 64, 64);
-            } else {
-                ctx.fill(x + 6, y + 7, x + 30, y + 31, 0x60FF3333);
             }
-
             ctx.drawTextWithShadow(c.textRenderer, target.getName(), x + 34, y + 7, 0xFFFFFFFF);
             String hpTxt = String.format("%.1f", hp);
             ctx.drawTextWithShadow(c.textRenderer, hpTxt, x + boxW - 6 - c.textRenderer.getWidth(hpTxt), y + 7, 0xFF88AAFF);
-
             ctx.fill(x + 34, y + 20, x + boxW - 6, y + 25, 0x70252836);
             ctx.fill(x + 34, y + 20, x + 34 + barW, y + 25, 0xFF7B68EE);
-
             ItemStack[] gear = new ItemStack[] {
-                target.getEquippedStack(EquipmentSlot.HEAD),
-                target.getEquippedStack(EquipmentSlot.CHEST),
-                target.getEquippedStack(EquipmentSlot.LEGS),
-                target.getEquippedStack(EquipmentSlot.FEET),
-                target.getMainHandStack(),
-                target.getOffHandStack()
+                target.getEquippedStack(EquipmentSlot.HEAD), target.getEquippedStack(EquipmentSlot.CHEST),
+                target.getEquippedStack(EquipmentSlot.LEGS), target.getEquippedStack(EquipmentSlot.FEET),
+                target.getMainHandStack(), target.getOffHandStack()
             };
             int gx = x + 14, gy = y + boxH + 2;
             ctx.fill(gx - 3, gy, gx + 99, gy + 18, 0x800E1018);
             for (int i = 0; i != gear.length; i++) {
                 ItemStack st = gear[i];
-                if (!st.isEmpty()) {
-                    ctx.drawItem(st, gx + i * 16, gy + 1);
-                    ctx.drawStackOverlay(c.textRenderer, st, gx + i * 16, gy + 1);
-                }
+                if (!st.isEmpty()) { ctx.drawItem(st, gx + i * 16, gy + 1); ctx.drawStackOverlay(c.textRenderer, st, gx + i * 16, gy + 1); }
             }
         }
     }
