@@ -18,7 +18,9 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -114,19 +116,41 @@ public class BeastPvpClient implements ClientModInitializer {
 
         if (BeastConfig.invHud) {
             ctx.getMatrices().pushMatrix();
-            float sc = 0.75f;
+            float sc = 0.78f;
             ctx.getMatrices().scale(sc, sc);
-            int ix = (int)((sw / 2 - 54) / sc), iy = (int)((sh - 78) / sc);
-            ctx.fill(ix - 3, iy - 3, ix + 147, iy + 47, 0x75101118);
+            int ix = (int)((sw / 2 - 64) / sc), iy = (int)((sh - 86) / sc);
+            ctx.fill(ix - 2, iy - 2, ix + 164, iy + 56, 0x5512141C);
+            for (int r = 0; r != 4; r++) ctx.fill(ix - 2, iy - 2 + r * 19, ix + 164, iy - 1 + r * 19, 0x35FFFFFF);
+            for (int cl = 0; cl != 10; cl++) ctx.fill(ix - 2 + cl * 18, iy - 2, ix - 1 + cl * 18, iy + 56, 0x35FFFFFF);
             for (int slot = 9; slot != 36; slot++) {
                 ItemStack st = c.player.getInventory().getStack(slot);
                 if (!st.isEmpty()) {
-                    int sx = ix + ((slot - 9) % 9) * 16, sy = iy + ((slot - 9) / 9) * 15;
+                    int sx = ix + ((slot - 9) % 9) * 18, sy = iy + ((slot - 9) / 9) * 19;
                     ctx.drawItem(st, sx, sy);
                     ctx.drawStackOverlay(c.textRenderer, st, sx, sy);
                 }
             }
             ctx.getMatrices().popMatrix();
+        }
+        Item[] cdItems = new Item[] { Items.ENDER_PEARL, Items.CHORUS_FRUIT, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_APPLE };
+        int cy = sh / 2 - 20, cdCount = 0;
+        for (Item it : cdItems) if (c.player.getItemCooldownManager().isCoolingDown(new ItemStack(it))) cdCount++;
+        if (cdCount > 0) {
+            int cx = sw - 118;
+            ctx.fill(cx, cy, cx + 112, cy + 16 + cdCount * 16, 0x90101118);
+            ctx.drawTextWithShadow(c.textRenderer, "§e* §fCooldowns", cx + 5, cy + 4, -1);
+            int rowY = cy + 16;
+            for (Item it : cdItems) {
+                ItemStack st = new ItemStack(it);
+                if (c.player.getItemCooldownManager().isCoolingDown(st)) {
+                    float prog = c.player.getItemCooldownManager().getCooldownProgress(st, 0.0f);
+                    ctx.drawItem(st, cx + 4, rowY - 2);
+                    ctx.drawTextWithShadow(c.textRenderer, "§7" + st.getName().getString(), cx + 22, rowY + 2, -1);
+                    ctx.fill(cx + 5, rowY + 13, cx + 107, rowY + 15, 0xFF2A2A35);
+                    ctx.fill(cx + 5, rowY + 13, cx + 5 + (int)(prog * 102), rowY + 15, 0xFFFF3344);
+                    rowY += 16;
+                }
+            }
         }
 
         int wy = 36;

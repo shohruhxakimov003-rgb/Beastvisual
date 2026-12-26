@@ -32,23 +32,22 @@ public class HeldItemRendererMixin {
         if (!BeastConfig.customSword) return;
         int side = (h == Hand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite()) == Arm.RIGHT ? 1 : -1;
         if (it.isIn(ItemTags.SWORDS)) {
-            m.translate(side * 0.14f, -0.10f, -0.14f);
-            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * -14f));
-            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-8f));
-            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 8f));
+            m.translate(side * 0.04f, -0.02f, -0.04f);
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * -10f));
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 6f));
             if (sp > 0.0f && h == Hand.MAIN_HAND) {
                 float sw = (float) Math.sin(sp * Math.PI);
-                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * sw * -32f));
-                m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(sw * -38f));
-                m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * sw * 18f));
+                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * sw * -28f));
+                m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(sw * -34f));
+                m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * sw * 14f));
             }
-            m.scale(0.65f, 0.65f, 0.65f);
+            m.scale(0.82f, 0.82f, 0.82f);
         } else if (it.isOf(Items.TOTEM_OF_UNDYING)) {
-            m.translate(side * 0.06f, -0.08f, -0.10f);
-            m.scale(0.68f, 0.68f, 0.68f);
+            m.translate(side * 0.03f, -0.04f, -0.05f);
+            m.scale(0.75f, 0.75f, 0.75f);
         } else if (it.isOf(Items.SHIELD)) {
-            m.translate(side * 0.05f, -0.16f, -0.06f);
-            m.scale(0.62f, 0.62f, 0.62f);
+            m.translate(side * 0.04f, -0.12f, -0.04f);
+            m.scale(0.68f, 0.68f, 0.68f);
         }
     }
 }
