@@ -5,7 +5,6 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
@@ -28,22 +27,20 @@ public class HeldItemRendererMixin {
         return s;
     }
 
-    @Inject(method = "renderFirstPersonItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/item/HeldItemRenderer;renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemDisplayContext;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;I)V"))
+    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
     private void anim(AbstractClientPlayerEntity p, float td, float pt, Hand h, float sp, ItemStack it, float ep, MatrixStack m, OrderedRenderCommandQueue q, int l, CallbackInfo ci) {
         if (!BeastConfig.customSword) return;
         int side = (h == Hand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite()) == Arm.RIGHT ? 1 : -1;
         if (it.isIn(ItemTags.SWORDS)) {
-            m.translate(side * 0.05f, -0.04f, -0.05f);
+            // Qilichni ekranda aniq va katta ko`rsatish (rasmdagidek)
+            m.translate(side * -0.04f, 0.03f, 0.06f);
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * -8f));
             if (sp > 0.0f && h == Hand.MAIN_HAND) {
                 float sw = (float) Math.sin(sp * Math.PI);
-                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * sw * -25f));
-                m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(sw * -30f));
+                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * sw * -22f));
+                m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(sw * -28f));
                 m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * sw * 12f));
             }
-            m.scale(0.82f, 0.82f, 0.82f);
-        } else if (it.isOf(Items.SHIELD)) {
-            m.translate(side * 0.04f, -0.10f, -0.02f);
-            m.scale(0.75f, 0.75f, 0.75f);
         }
     }
 }
