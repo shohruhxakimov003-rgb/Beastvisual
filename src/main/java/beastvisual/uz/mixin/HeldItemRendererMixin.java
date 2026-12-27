@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class HeldItemRendererMixin {
     @ModifyVariable(method = "renderFirstPersonItem", at = @At("HEAD"), argsOnly = true)
     private ItemStack glow(ItemStack s) {
-        if (BeastConfig.itemGlow && (s.isIn(ItemTags.SWORDS) || s.isOf(Items.TOTEM_OF_UNDYING) || s.isOf(Items.GOLDEN_APPLE) || s.isOf(Items.ENCHANTED_GOLDEN_APPLE))) {
+        if (BeastConfig.itemGlow && (s.isIn(ItemTags.SWORDS) || s.isOf(Items.GOLDEN_APPLE) || s.isOf(Items.ENCHANTED_GOLDEN_APPLE))) {
             ItemStack c = s.copy();
             c.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
             return c;
