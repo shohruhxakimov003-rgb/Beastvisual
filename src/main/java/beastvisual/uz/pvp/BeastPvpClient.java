@@ -29,14 +29,17 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
 
 public class BeastPvpClient implements ClientModInitializer {
-    private static KeyBinding menuKey;
+    private static KeyBinding menuKey, wingKey;
     private static LivingEntity target = null;
     private static long hitTime = 0;
 
     @Override public void onInitializeClient() {
         KeyBinding.Category cat = KeyBinding.Category.create(Identifier.of("beast-visual", "main"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.beastvisual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, cat));
+        wingKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.beastvisual.wings", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, cat));
+        beastvisual.uz.gui.WingMenuScreen.load();
         ClientTickEvents.END_CLIENT_TICK.register(c -> {
+            while (wingKey.wasPressed()) c.setScreen(new beastvisual.uz.gui.WingMenuScreen());
             while (menuKey.wasPressed()) c.setScreen(new BeastMenuScreen());
             if (c.player != null && BeastConfig.fullBright) c.player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 400, 0, false, false, false));
         });

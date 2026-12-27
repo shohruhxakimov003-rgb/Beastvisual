@@ -1,0 +1,16 @@
+name: modlar
+on: [push, workflow_dispatch]
+jobs:
+  modlar:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir mods && cd mods
+          for m in fabric-api sodium lithium ferrite-core immediatelyfast entityculling iris simple-voice-chat; do
+            url=$(curl -sfG "https://api.modrinth.com/v2/project/$m/version" \
+              --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["1.21.11"]' \
+              | jq -r '.[0].files | (map(select(.primary))[0] // .[0]).url')
+            curl -sfLO "$url"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: Modlar, path: mods }

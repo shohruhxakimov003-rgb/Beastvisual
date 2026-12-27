@@ -17,15 +17,10 @@ public class BeastCosmeticsRenderer extends FeatureRenderer<PlayerEntityRenderSt
     private static final Identifier WINGS = Identifier.of("beast-visual", "wings.png");
     public BeastCosmeticsRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> ctx) { super(ctx); }
     @Override public void render(MatrixStack m, OrderedRenderCommandQueue q, int l, PlayerEntityRenderState st, float la, float ld) {
-        if (st.invisible || BeastConfig.cosmeticMode == 0) return;
+        var me = net.minecraft.client.MinecraftClient.getInstance().player;
+        if (st.invisible || BeastConfig.cosmeticMode == 0 || me == null || st.id != me.getId()) return;
         if (BeastConfig.cosmeticMode == 1) {
-            m.push(); m.translate(0.0f, -0.05f, 0.16f);
-            float flap = MathHelper.sin(st.age * 0.22f) * 14.0f + 18.0f;
-            m.push(); m.translate(0.08f, 0.0f, 0.0f); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(flap));
-            q.submitCustom(m, RenderLayers.entityCutoutNoCull(WINGS), (e, c) -> wingQuad(e, c, l, 0.0f, 1.35f, -0.25f, 0.65f, false)); m.pop();
-            m.push(); m.translate(-0.08f, 0.0f, 0.0f); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-flap));
-            q.submitCustom(m, RenderLayers.entityCutoutNoCull(WINGS), (e, c) -> wingQuad(e, c, l, -1.35f, 0.0f, -0.25f, 0.65f, true)); m.pop();
-            m.pop();
+            Wings.draw(m, getContextModel(), q, l, st.age);
             m.push();
             float hover = MathHelper.sin(st.age * 0.14f) * 0.06f;
             m.translate(0.55f, -0.58f + hover, -0.15f); m.scale(0.32f, 0.32f, 0.32f);
