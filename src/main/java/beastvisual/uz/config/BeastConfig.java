@@ -4,6 +4,7 @@ import java.util.List;
 public class BeastConfig {
     public static boolean customSword = true, itemGlow = true, targetHud = true, hitParticles = true, jumpCircles = true, fullBright = true, showStats = true, armorHud = true, invHud = true;
     public static int wingType = 0;
+    public static int killEffect = 0;
     public static float itemScale = 0.85f;
     public static int cosmeticMode = 1, skyTheme = 0;
     public static List<Waypoint> waypoints = new ArrayList<>();

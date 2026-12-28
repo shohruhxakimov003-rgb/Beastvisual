@@ -39,6 +39,7 @@ public class BeastPvpClient implements ClientModInitializer {
         wingKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.beastvisual.wings", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, cat));
         beastvisual.uz.gui.WingMenuScreen.load();
         ClientTickEvents.END_CLIENT_TICK.register(c -> {
+            killFx(c);
             while (wingKey.wasPressed()) c.setScreen(new beastvisual.uz.gui.WingMenuScreen());
             while (menuKey.wasPressed()) c.setScreen(new BeastMenuScreen());
             if (c.player != null && BeastConfig.fullBright) c.player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 400, 0, false, false, false));
@@ -51,6 +52,28 @@ public class BeastPvpClient implements ClientModInitializer {
             return ActionResult.PASS;
         });
         HudRenderCallback.EVENT.register(this::hud);
+    }
+
+    private static double kx, ky, kz;
+    private static int kt = 0, kturi = 0, ksoni = 0;
+
+    private static void killFx(MinecraftClient c) {
+        if (c.world == null) { kt = 0; return; }
+        if (target != null && System.currentTimeMillis() - hitTime < 5000 && (target.isDead() || target.getHealth() <= 0)) {
+            kx = target.getX(); ky = target.getY(); kz = target.getZ();
+            kturi = BeastConfig.killEffect == 0 ? 1 + (ksoni++ % 4) : BeastConfig.killEffect;
+            kt = BeastConfig.killEffect == 5 ? 0 : 30;
+            target = null;
+        }
+        if (kt <= 0) return;
+        int q = 30 - kt--;
+        for (int i = 0; i < 4; i++) {
+            double a = q * 0.45 + i * Math.PI / 2, x = Math.cos(a), z = Math.sin(a);
+            if (kturi == 1) c.world.addParticleClient(ParticleTypes.FLAME, kx + x, ky + q * 0.1, kz + z, 0, 0.02, 0);
+            else if (kturi == 2) c.world.addParticleClient(ParticleTypes.SOUL_FIRE_FLAME, kx + x * q * 0.1, ky + 0.2, kz + z * q * 0.1, 0, 0.08, 0);
+            else if (kturi == 3) c.world.addParticleClient(ParticleTypes.END_ROD, kx, ky + q * 0.15, kz, x * 0.12, 0.02, z * 0.12);
+            else if (q % 3 == 0) c.world.addParticleClient(ParticleTypes.HEART, kx + x * 0.8, ky + 1 + q * 0.05, kz + z * 0.8, 0, 0.1, 0);
+        }
     }
 
     private String formatTime(int ticks) {

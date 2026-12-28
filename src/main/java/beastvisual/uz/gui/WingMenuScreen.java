@@ -34,8 +34,18 @@ public class WingMenuScreen extends Screen {
                 close();
             });
         }
+        killTugma();
         tugma("Qanotsiz", width / 2 - 145, 130, () -> { BeastConfig.cosmeticMode = 0; close(); });
         tugma("Shader oynasi", width / 2 + 5, 130, () -> client.setScreen(new ShaderMenuScreen(this)));
+    }
+
+    private static final String[] KILL = {"Har xil", "Olov", "Ruh", "Yulduz", "Yurak", "O'chiq"};
+
+    private void killTugma() {
+        tugma("Kill effekt: " + KILL[BeastConfig.killEffect], width / 2 - 70, 154, () -> {
+            BeastConfig.killEffect = (BeastConfig.killEffect + 1) % KILL.length;
+            clearAndInit();
+        });
     }
 
     @Override public boolean shouldPause() { return false; }
