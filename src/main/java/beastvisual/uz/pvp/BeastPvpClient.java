@@ -172,6 +172,13 @@ public class BeastPvpClient implements ClientModInitializer {
             for (int a = 0; a != 360; a += 30) { double r = Math.toRadians(a); c.world.addParticleClient(ParticleTypes.END_ROD, c.player.getX() + Math.cos(r) * 0.6, c.player.getY() + 0.05, c.player.getZ() + Math.sin(r) * 0.6, 0, 0, 0); }
         }
 
+        if (target != null && target.isAlive() && System.currentTimeMillis() - hitTime < 5000) {
+            float jon = target.getHealth() + target.getAbsorptionAmount();
+            String t = String.valueOf((int) Math.ceil(jon));
+            int rang = jon > 12 ? 0xFF55FF55 : (jon > 6 ? 0xFFFFFF55 : 0xFFFF5555);
+            ctx.drawTextWithShadow(c.textRenderer, t, sw / 2 - 14 - c.textRenderer.getWidth(t), sh / 2 - 4, rang);
+        }
+
         if (BeastConfig.targetHud && target != null && target.isAlive() && (System.currentTimeMillis() - hitTime < 5000)) {
             int x = sw / 2 + 18, y = sh / 2 + 16, boxW = 142, boxH = 38;
             float hp = Math.max(0, target.getHealth() + target.getAbsorptionAmount()), maxHp = Math.max(1, target.getMaxHealth());

@@ -10,7 +10,7 @@ import net.minecraft.util.math.RotationAxis;
 
 public class Wings {
     private static final int[][] RANG = {
-        {0xFFB8B8C8, 0xFF3B1F55}, {0xFF5A1500, 0xFFFF6A00}, {0xFFE8FBFF, 0xFF6FD3FF}, {0xFF0B4D2A, 0xFF2EE68A},
+        {0xFFC9C9D8, 0xFF2E1745}, {0xFF5A1500, 0xFFFF6A00}, {0xFFE8FBFF, 0xFF6FD3FF}, {0xFF0B4D2A, 0xFF2EE68A},
         {0xFFD8D8D8, 0xFFFFFFFF}, {0xFF333340, 0xFF14141C}, {0xFF8A5A00, 0xFFFFD23F}, {0xFF9C2F6B, 0xFFFF8FD0}};
     private static final Identifier OQ = Identifier.of("minecraft", "textures/block/white_concrete.png");
 
@@ -23,6 +23,7 @@ public class Wings {
             m.push();
             m.scale(taraf, 1, 1);
             m.translate(1 / 16f, 2 / 16f, 2.5f / 16f);
+            m.scale(1.3f, 1.3f, 1.3f);
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-qoqish));
             q.submitCustom(m, RenderLayers.entityCutoutNoCull(OQ), (e, vc) -> chiz(e, vc, light, t));
             m.pop();
@@ -48,7 +49,8 @@ public class Wings {
                     new float[]{-6, u[1], (u[1] + v[1]) / 2 * 0.85f - 0.9f, v[1]}, 0.15f);
         }
         chiziq(e, vc, light, suyak, 0, 0, 9, -6, 0.9f, 0.7f);
-        for (int i = 0; i < 4; i++) chiziq(e, vc, light, suyak, 9, -6, uch[i][0], uch[i][1], 0.45f, 0.4f);
+        for (int i = 0; i < 4; i++) chiziq(e, vc, light, suyak, 9, -6, uch[i][0], uch[i][1], 0.8f, 0.6f);
+        for (int i = 0; i < 4; i++) chiziq(e, vc, light, suyak, uch[i][0], uch[i][1], uch[i][0] + 0.8f, uch[i][1] + 2.5f, 0.4f, 0.4f);
         chiziq(e, vc, light, suyak, 9, -6, 10, -10, 0.4f, 0.4f);
     }
 
