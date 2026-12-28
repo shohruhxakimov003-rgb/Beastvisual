@@ -12,7 +12,7 @@ public class Wings {
     private static final int[][] RANG = {
         {0xFFC9C9D8, 0xFF2E1745}, {0xFF5A1500, 0xFFFF6A00}, {0xFFE8FBFF, 0xFF6FD3FF}, {0xFF0B4D2A, 0xFF2EE68A},
         {0xFFD8D8D8, 0xFFFFFFFF}, {0xFF333340, 0xFF14141C}, {0xFF8A5A00, 0xFFFFD23F}, {0xFF9C2F6B, 0xFFFF8FD0}};
-    private static final Identifier OQ = Identifier.of("minecraft", "textures/block/white_concrete.png");
+    private static final Identifier OQ = Identifier.of("beast-visual", "membrane.png");
 
     static void draw(MatrixStack m, PlayerEntityModel model, OrderedRenderCommandQueue q, int light, float age) {
         final int t = BeastConfig.wingType;
@@ -75,7 +75,7 @@ public class Wings {
     }
 
     private static void nuqta(MatrixStack.Entry e, VertexConsumer vc, int light, int rang, float x, float y, float z, int i) {
-        vc.vertex(e, x / 16f, y / 16f, z / 16f).color(rang).texture(i == 1 || i == 2 ? 1 : 0, i > 1 ? 1 : 0)
+        vc.vertex(e, x / 16f, y / 16f, z / 16f).color(rang).texture((x + 1) / 25f, (y + 12) / 32f)
           .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, 0, -1, 0);
     }
 }

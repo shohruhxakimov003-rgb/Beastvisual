@@ -21,19 +21,6 @@ public class BeastCosmeticsRenderer extends FeatureRenderer<PlayerEntityRenderSt
         if (st.invisible || BeastConfig.cosmeticMode == 0 || me == null || st.id != me.getId()) return;
         if (BeastConfig.cosmeticMode == 1) {
             Wings.draw(m, getContextModel(), q, l, st.age);
-            m.push();
-            float hover = MathHelper.sin(st.age * 0.14f) * 0.06f;
-            m.translate(0.55f, -0.58f + hover, -0.15f); m.scale(0.32f, 0.32f, 0.32f);
-            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.sin(st.age * 0.08f) * 12.0f));
-            Identifier sk = st.skinTextures.body().texturePath();
-            PlayerEntityModel mod = getContextModel();
-            q.submitModelPart(mod.head, m, RenderLayers.entityCutoutNoCull(sk), l, OverlayTexture.DEFAULT_UV, null, false, false, -1, null, 0);
-            q.submitModelPart(mod.body, m, RenderLayers.entityCutoutNoCull(sk), l, OverlayTexture.DEFAULT_UV, null, false, false, -1, null, 0);
-            q.submitModelPart(mod.rightArm, m, RenderLayers.entityCutoutNoCull(sk), l, OverlayTexture.DEFAULT_UV, null, false, false, -1, null, 0);
-            q.submitModelPart(mod.leftArm, m, RenderLayers.entityCutoutNoCull(sk), l, OverlayTexture.DEFAULT_UV, null, false, false, -1, null, 0);
-            q.submitModelPart(mod.rightLeg, m, RenderLayers.entityCutoutNoCull(sk), l, OverlayTexture.DEFAULT_UV, null, false, false, -1, null, 0);
-            q.submitModelPart(mod.leftLeg, m, RenderLayers.entityCutoutNoCull(sk), l, OverlayTexture.DEFAULT_UV, null, false, false, -1, null, 0);
-            m.pop();
         } else if (BeastConfig.cosmeticMode == 2) {
             m.push(); getContextModel().head.applyTransform(m); m.translate(0, -0.52f, 0);
             q.submitCustom(m, RenderLayers.entityTranslucent(TEX), (e, c) -> {
