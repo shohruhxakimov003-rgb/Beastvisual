@@ -35,11 +35,18 @@ public class WingMenuScreen extends Screen {
             });
         }
         killTugma();
+        tugma("Effektni sinash", width / 2 - 70, 178, () -> {
+            var pl = client.player;
+            var v = pl.getRotationVector();
+            int t = BeastConfig.killEffect >= 6 ? BeastConfig.killEffect : 6;
+            beastvisual.uz.cosmetics.Effects.start(t, pl.getX() + v.x * 5, pl.getY(), pl.getZ() + v.z * 5);
+            close();
+        });
         tugma("Qanotsiz", width / 2 - 145, 130, () -> { BeastConfig.cosmeticMode = 0; close(); });
         tugma("Shader oynasi", width / 2 + 5, 130, () -> client.setScreen(new ShaderMenuScreen(this)));
     }
 
-    private static final String[] KILL = {"Har xil", "Olov", "Ruh", "Yulduz", "Yurak", "O'chiq", "Ajdar"};
+    private static final String[] KILL = {"Har xil", "Olov", "Ruh", "Yulduz", "Yurak", "O'chiq", "Ajdar", "Qora tuynuk", "Kristall qafas"};
 
     private void killTugma() {
         tugma("Kill effekt: " + KILL[BeastConfig.killEffect], width / 2 - 70, 154, () -> {

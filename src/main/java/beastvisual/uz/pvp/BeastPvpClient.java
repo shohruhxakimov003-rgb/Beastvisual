@@ -38,6 +38,7 @@ public class BeastPvpClient implements ClientModInitializer {
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.beastvisual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, cat));
         wingKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.beastvisual.wings", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, cat));
         beastvisual.uz.gui.WingMenuScreen.load();
+        beastvisual.uz.cosmetics.Effects.init();
         ClientTickEvents.END_CLIENT_TICK.register(c -> {
             killFx(c);
             while (wingKey.wasPressed()) c.setScreen(new beastvisual.uz.gui.WingMenuScreen());
@@ -61,8 +62,9 @@ public class BeastPvpClient implements ClientModInitializer {
         if (c.world == null) { kt = 0; return; }
         if (target != null && System.currentTimeMillis() - hitTime < 5000 && (target.isDead() || target.getHealth() <= 0)) {
             kx = target.getX(); ky = target.getY(); kz = target.getZ();
-            kturi = BeastConfig.killEffect == 0 ? 1 + (ksoni++ % 4) : BeastConfig.killEffect;
+            kturi = BeastConfig.killEffect == 0 ? 6 + (ksoni++ % 3) : BeastConfig.killEffect;
             kt = BeastConfig.killEffect == 5 ? 0 : 30;
+            if (kturi >= 6 && kt > 0) { beastvisual.uz.cosmetics.Effects.start(kturi, kx, ky, kz); kt = 0; }
             target = null;
         }
         if (kt <= 0) return;
