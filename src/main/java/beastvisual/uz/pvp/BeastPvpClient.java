@@ -69,6 +69,26 @@ public class BeastPvpClient implements ClientModInitializer {
         int q = 30 - kt--;
         for (int i = 0; i < 4; i++) {
             double a = q * 0.45 + i * Math.PI / 2, x = Math.cos(a), z = Math.sin(a);
+            if (kturi == 6) {
+                if (i > 0) continue;
+                for (int k = 0; k < 3; k++) {
+                    double t = q + k / 3.0, a2 = t * 0.5, rad = 1.6 - t * 0.025;
+                    double hx = kx + Math.cos(a2) * rad, hy = ky + t * 0.13, hz = kz + Math.sin(a2) * rad;
+                    // tana
+                    for (int n = 0; n < 4; n++)
+                        c.world.addParticleClient(ParticleTypes.SOUL_FIRE_FLAME, hx + (Math.random() - 0.5) * 0.25,
+                            hy + (Math.random() - 0.5) * 0.25, hz + (Math.random() - 0.5) * 0.25, 0, 0, 0);
+                    // shoxlar
+                    if (k == 0) for (int n = -1; n <= 1; n += 2)
+                        c.world.addParticleClient(ParticleTypes.END_ROD, hx + Math.cos(a2) * n * 0.35, hy + 0.4,
+                            hz + Math.sin(a2) * n * 0.35, 0, 0.01, 0);
+                }
+                // og'zidan olov
+                double a3 = q * 0.5;
+                c.world.addParticleClient(ParticleTypes.FLAME, kx + Math.cos(a3) * (1.6 - q * 0.025), ky + q * 0.13,
+                    kz + Math.sin(a3) * (1.6 - q * 0.025), -Math.sin(a3) * 0.15, 0.03, Math.cos(a3) * 0.15);
+                continue;
+            }
             if (kturi == 1) c.world.addParticleClient(ParticleTypes.FLAME, kx + x, ky + q * 0.1, kz + z, 0, 0.02, 0);
             else if (kturi == 2) c.world.addParticleClient(ParticleTypes.SOUL_FIRE_FLAME, kx + x * q * 0.1, ky + 0.2, kz + z * q * 0.1, 0, 0.08, 0);
             else if (kturi == 3) c.world.addParticleClient(ParticleTypes.END_ROD, kx, ky + q * 0.15, kz, x * 0.12, 0.02, z * 0.12);

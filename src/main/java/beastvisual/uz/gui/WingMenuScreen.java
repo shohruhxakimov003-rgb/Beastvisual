@@ -39,7 +39,7 @@ public class WingMenuScreen extends Screen {
         tugma("Shader oynasi", width / 2 + 5, 130, () -> client.setScreen(new ShaderMenuScreen(this)));
     }
 
-    private static final String[] KILL = {"Har xil", "Olov", "Ruh", "Yulduz", "Yurak", "O'chiq"};
+    private static final String[] KILL = {"Har xil", "Olov", "Ruh", "Yulduz", "Yurak", "O'chiq", "Ajdar"};
 
     private void killTugma() {
         tugma("Kill effekt: " + KILL[BeastConfig.killEffect], width / 2 - 70, 154, () -> {
