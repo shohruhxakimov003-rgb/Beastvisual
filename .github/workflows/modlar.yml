@@ -14,3 +14,10 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with: { name: Modlar, path: mods }
+      - name: Shader
+        run: |
+          mkdir shader && cd shader
+          url=$(curl -sf "https://api.modrinth.com/v2/project/complementary-reimagined/version" | jq -r '.[0].files[0].url')
+          curl -sfLO "$url"
+      - uses: actions/upload-artifact@v4
+        with: { name: Shader, path: shader }
